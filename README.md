@@ -1,5 +1,49 @@
 # 📑 Financial News App – Project Documentation
 
+## 0. Project Planning & Phase Documentation
+
+### 0.1 Planning Approach & Phase Breakdown
+
+This project follows a phased, ground-up architecture and implementation strategy to ensure scalability, maintainability, and clarity. Each phase is carefully documented and builds on the previous, with explicit design decisions and tradeoffs discussed and recorded.
+
+#### **Phase 1: Database Design**
+- **Goal:** Establish a normalized, scalable schema for storing news, sources, categories, users, and user alerts.
+- **Process:**
+  - Defined tables for `news`, `sources`, `categories`, `users`, and `user_alerts`.
+  - Specified relationships (e.g., news to source/category, user alerts to users/categories/sources).
+  - Chose MySQL as the database, SQLAlchemy as ORM, and Alembic for migrations.
+  - Enforced unique constraints (e.g., news link, user email).
+  - Planned for optional tables (bookmarks, roles, audit logs, archiving).
+  - Security: Use `.env` for credentials, sanitize inputs, version-control migrations.
+  - Notes: Authentication required only for alert/bookmark features; timestamps omitted from news as per requirements.
+
+#### **Phase 2: Backend API Layer**
+- **Goal:** Implement the backend API for news aggregation, parsing, caching, and user alerts.
+- **Process:**
+  - Adopted FastAPI for the backend, following a controller → service → repository pattern.
+  - Integrated SQLAlchemy models and Alembic migrations based on phase 1 schema.
+  - Chose `feedparser` for robust RSS parsing, with fallback to BeautifulSoup for edge cases.
+  - Designed polling logic:
+    - Configurable polling intervals per RSS provider.
+    - Efficient fetching: Check latest item first; skip parsing if already in DB.
+    - If X consecutive feeds (default 3, configurable) have no new items, skip further processing.
+    - Exception handling for high-priority sources.
+  - Implemented Redis caching to reduce redundant RSS requests and improve performance.
+  - Scheduled jobs (APScheduler/Celery) for polling and automated deletion of old news (default retention: 30 days, configurable).
+  - Optionally archive old news for analytics/history.
+  - User alerts: On new news insert, match user preferences and send notifications asynchronously (email, push optional).
+  - Monitoring: Log skipped feeds, failed fetches, parsing errors, and alert failures; retry with exponential backoff.
+  - All configuration values (intervals, retention, etc.) adjustable via `.env` or config files.
+  - Optional features (admin source management, analytics, push notifications) documented for future phases.
+
+#### **General Observations & Best Practices**
+- Each phase is documented in its own YAML file for clarity and versioning.
+- Tradeoffs (e.g., polling interval, deletion vs. archiving) are discussed and made configurable.
+- Security, scalability, and maintainability are prioritized at every step.
+- Optional/admin features are planned for future expansion but not included in the core MVP.
+
+---
+
 ## 1. Project Overview
 **Title:** Financial News App  
 **Purpose:** Provide users with timely financial news from multiple sources.  

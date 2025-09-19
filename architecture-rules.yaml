@@ -1,0 +1,87 @@
+project:
+  repo_structure:
+    type: single
+    folders:
+      - frontend: React (Vite)
+      - backend: FastAPI + SQLAlchemy + MySQL
+      - docs: Documentation
+    files:
+      - README.md
+      - architecture-rules.yaml
+
+frontend:
+  bundler: vite
+  folder_structure:
+    src:
+      components: "Shared UI components (atoms, reusable)"
+      features: "Feature-based structure grouped by domain (auth, news, etc.)"
+      shared: "Utilities, hooks, constants"
+      assets: "Images, fonts, global styles"
+      main: main.tsx
+      app: App.tsx
+  component_rules:
+    - "Each component in its own folder"
+    - "Include Component.tsx, Component.test.tsx, Component.css"
+    - "Keep shared UI atoms separate from feature-specific components"
+
+backend:
+  framework: fastapi
+  orm: sqlalchemy
+  database: mysql
+  folder_structure:
+    app:
+      api: "Routes (controllers)"
+      core: "Config, middleware, DI setup"
+      db: "Database init and migrations"
+      features: "Feature modules (auth, news, etc.)"
+      models: "SQLAlchemy models"
+      schemas: "Pydantic schemas"
+      shared: "Common utils, constants"
+      main: main.py
+  rules:
+    architecture:
+      - "Follow Controller → Service → Repository pattern"
+      - "Controllers handle HTTP requests"
+      - "Services handle business logic"
+      - "Repositories handle DB queries"
+    database_migrations:
+      tool: alembic
+      rules:
+        - "All schema changes require migrations"
+        - "Migrations must be version-controlled"
+    middleware:
+      must_handle:
+        - authentication
+        - logging
+        - error_handling
+        - rate_limiting
+    dependency_injection:
+      - "Inject DB sessions, services, APIs via DI"
+      - "Do not create dependencies directly inside services"
+
+general_rules:
+  coding_standards:
+    python: PEP8
+    javascript: ESLint + Prettier
+  testing:
+    coverage: "Minimum 70%"
+    strategy: "Unit tests required for all modules"
+  documentation:
+    python: docstrings
+    typescript: JSDoc
+  security:
+    - "Use .env for secrets"
+    - "Never commit sensitive credentials"
+  git_workflow:
+    - "Use feature branches"
+    - "Merge via pull requests"
+
+future:
+  ci_cd:
+    status: not_in_use
+    notes: "When enabled, use GitHub Actions or GitLab CI"
+    pipeline_steps:
+      - lint
+      - test
+      - build
+      - deploy

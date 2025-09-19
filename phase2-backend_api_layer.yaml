@@ -1,0 +1,65 @@
+phase: backend_api_layer
+
+description: |
+  Implements the backend API for news aggregation, parsing, caching, and user alerts.
+  Follows scalable, maintainable, and secure architecture patterns.
+
+dependencies:
+  - fastapi
+  - sqlalchemy
+  - alembic
+  - mysqlclient (or aiomysql for async)
+  - feedparser
+  - beautifulsoup4
+  - requests or httpx
+  - redis (redis-py or aioredis)
+  - apscheduler (or celery for background jobs)
+  - pytest (for testing)
+
+tools_interaction:
+  - fastapi: API framework, handles HTTP requests/responses.
+  - sqlalchemy: ORM for DB models and queries.
+  - alembic: DB migrations/versioning.
+  - feedparser: Parses RSS feeds, returns normalized Python dicts.
+  - redis: Caches news data, stores recent fetches, TTL configurable.
+  - apscheduler/celery: Schedules polling and deletion jobs.
+  - requests/httpx: Fetches RSS feed XML.
+  - pytest: Unit/integration testing.
+
+return_objects:
+  - API endpoints return Pydantic models (JSON).
+  - RSS parsing returns normalized dicts: {title, link, snippet, published_at, source, category}
+  - DB queries return SQLAlchemy model instances.
+  - Redis returns cached news lists or None.
+
+polling_logic:
+  - Polling interval is configurable per provider (via .env or providers.yaml).
+  - For each RSS feed:
+      - Fetch latest item.
+      - If latest item exists in DB, skip further parsing.
+      - If not, parse and insert new items until a known item is found.
+  - If X consecutive feeds (default: 3, configurable) have no new items, skip further processing for those feeds.
+  - Exception: High-priority sources may always be checked.
+
+news_deletion:
+  - Scheduled job deletes news older than retention period (default: 30 days, configurable).
+  - Optionally archive old news instead of hard delete.
+
+monitoring:
+  - Log skipped feeds, failed fetches, parsing errors, and alert failures.
+  - Retry failed feeds with exponential backoff.
+
+user_alerts:
+  - On new news insert, check user_alerts table for matches.
+  - Send notifications via email (fastapi-mail or external service).
+  - Alerts handled asynchronously via background tasks.
+
+optional:
+  - archive: Archive old news for analytics/history.
+  - admin_source_management: Add/edit/remove RSS sources via admin API.
+  - analytics: Track feed freshness, user engagement, etc.
+  - push_notifications: Add web/mobile push alerts.
+
+notes:
+  - Provider-specific polling intervals and skip thresholds to be set when RSS providers are listed.
+  - All configuration values (intervals, retention, etc.) should be adjustable via .env or config files.

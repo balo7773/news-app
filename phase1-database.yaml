@@ -1,0 +1,77 @@
+phase: database_design
+
+description: |
+  Define the foundational database schema for the Financial News App, supporting news aggregation, filtering, and user alerts. Follows normalization for scalability and maintainability.
+
+dependencies:
+  - mysql
+  - sqlalchemy
+  - alembic
+
+tables:
+  news:
+    columns:
+      id: { type: INT, primary_key: true, auto_increment: true }
+      title: { type: VARCHAR(255), not_null: true }
+      link: { type: VARCHAR(512), unique: true, not_null: true }
+      snippet: { type: TEXT }
+      published_at: { type: DATETIME, index: true, not_null: true }
+      source_id: { type: INT, foreign_key: sources.id, not_null: true }
+      category_id: { type: INT, foreign_key: categories.id, not_null: true }
+    indexes:
+      - published_at
+      - source_id
+      - category_id
+
+  sources:
+    columns:
+      id: { type: INT, primary_key: true, auto_increment: true }
+      name: { type: VARCHAR(128), unique: true, not_null: true }
+      url: { type: VARCHAR(512), not_null: true }
+
+  categories:
+    columns:
+      id: { type: INT, primary_key: true, auto_increment: true }
+      name: { type: VARCHAR(64), unique: true, not_null: true }
+
+  users:
+    columns:
+      id: { type: INT, primary_key: true, auto_increment: true }
+      email: { type: VARCHAR(255), unique: true, not_null: true }
+      password_hash: { type: VARCHAR(255), not_null: true }
+      is_active: { type: BOOLEAN, default: true }
+
+  user_alerts:
+    columns:
+      id: { type: INT, primary_key: true, auto_increment: true }
+      user_id: { type: INT, foreign_key: users.id, not_null: true }
+      category_id: { type: INT, foreign_key: categories.id, nullable: true }
+      source_id: { type: INT, foreign_key: sources.id, nullable: true }
+
+relationships:
+  - news.source_id → sources.id (many-to-one)
+  - news.category_id → categories.id (many-to-one)
+  - user_alerts.user_id → users.id (many-to-one)
+  - user_alerts.category_id → categories.id (optional, many-to-one)
+  - user_alerts.source_id → sources.id (optional, many-to-one)
+
+migration_strategy:
+  tool: alembic
+  rules:
+    - "All schema changes require Alembic migrations"
+    - "Migrations must be version-controlled"
+
+security:
+  - "Use .env for DB credentials"
+  - "Sanitize all inputs before DB insertion"
+  - "Enforce unique constraints on news.link and users.email"
+
+optional:
+  - bookmarks: "Add bookmarks table if user favorites are needed"
+  - roles: "Add roles/permissions to users if admin features are required"
+  - audit_logs: "Add audit table if regulatory tracking is needed"
+  - admin_editable_sources_categories: "Allow admins to edit sources/categories if needed"
+
+notes:
+  - "Authentication is only enforced for users who opt-in for alerts/bookmarks"
+  - "Created_at and updated_at columns omitted from news table as per requirements"
