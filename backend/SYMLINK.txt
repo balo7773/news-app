@@ -1,0 +1,5 @@
+This folder is architected as per architecture-rules.yaml.
+References:
+- ../architecture-rules.yaml
+- ../phase1-database.yaml
+- ../phase2-backend_api_layer.yaml

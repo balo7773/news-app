@@ -1,0 +1,10 @@
+fastapi
+sqlalchemy
+mysqlclient
+alembic
+python-dotenv
+uvicorn
+redis
+pytest
+httpx
+loguru
