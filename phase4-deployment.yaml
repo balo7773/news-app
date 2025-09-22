@@ -1,0 +1,41 @@
+phase: deployment
+
+description: |
+  Outlines the deployment strategy for running the Financial News App locally.
+  Focuses on containerization, environment configuration, and developer experience.
+
+dependencies:
+  - docker
+  - docker-compose
+  - .env files
+  - nginx (optional for frontend proxy)
+  - mysql (containerized)
+  - redis (containerized)
+  - node (for frontend build)
+  - alembic (for migrations)
+
+deployment_steps:
+  - "Build and run backend (FastAPI) in Docker container"
+  - "Build and run frontend (React/Vite) in Docker container"
+  - "Use docker-compose to orchestrate backend, frontend, MySQL, and Redis"
+  - "Configure environment variables via .env files"
+  - "Run Alembic migrations on backend startup"
+  - "Expose frontend on localhost:3000, backend API on localhost:8000"
+  - "Optional: Use nginx to proxy frontend and backend for unified access"
+
+devops:
+  ci_cd:
+    status: optional
+    notes: "Local deployment does not require CI/CD, but pipeline can be added for automated testing and builds"
+  monitoring:
+    tools: "Local logging, Docker stats"
+    notes: "Production monitoring/logging can be added in future phases"
+
+security:
+  - "Never commit .env files with secrets"
+  - "Use Docker secrets for sensitive credentials if needed"
+  - "Restrict exposed ports to localhost for development"
+
+notes:
+  - "Admin features and optional enhancements are documented in README under 'Optional'"
+  - "Production deployment (cloud, SSL, scaling) is out of scope for local phase"

@@ -1,0 +1,8 @@
+This folder is architected as per architecture-rules.yaml.
+References:
+- ../architecture-rules.yaml
+- ../README.md
+- ../phase1-database.yaml
+- ../phase2-backend_api_layer.yaml
+- ../phase3-frontend_architecture.yaml
+- ../phase4-deployment.yaml

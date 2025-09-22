@@ -1,0 +1,109 @@
+phase: frontend_architecture
+
+description: |
+  Defines the frontend architecture, layout, and feature modules for the Financial News App.
+  Focuses on a visually engaging, responsive, and accessible user experience, with seamless backend integration.
+
+dependencies:
+  - react
+  - vite
+  - react-router-dom
+  - axios (or fetch)
+  - styled-components or css modules
+  - jest
+  - react-testing-library
+  - redux or react context (for state management)
+  - fontawesome (icons)
+  - swiper.js (carousel)
+  - dotenv (for config)
+
+layout:
+  theme:
+    background: "Dark with dynamic lighting and spinning currency image"
+    accent: "Harsh color at center, shining touch of light"
+    accessibility: "High contrast, readable fonts, keyboard navigation"
+  pages:
+    - home
+    - news
+    - about
+    - login/signup (modal or page)
+  navbar:
+    links: [home, news, search, about]
+    auth: "Login/Signup button visible if not logged in"
+  footer:
+    content: "Simple signup for news alerts"
+
+home_page:
+  hero:
+    background_image: "Spinning currency"
+    dynamic_quote: "Financial news quote, changes at intervals"
+  trending_carousel:
+    component: "Swiper.js"
+    slide:
+      source_image: "Circular, top left"
+      snippet: "Center"
+      author_or_source: "Bottom right"
+    category_box:
+      position: "Extreme side, larger box, not at border"
+      content: "Categories: crypto, market news, by source, etc."
+  footer:
+    signup: "Simple email input for alerts"
+
+news_page:
+  grid:
+    columns: 3
+    rows: 4
+    pagination: true
+    sort: "Latest first"
+    card:
+      source_image: "Circular, top left"
+      snippet: "Center"
+      date_author: "Bottom right (author or source)"
+  filters:
+    position: "Top"
+    options: "Categories, sources"
+  sidebar:
+    content: "Filters, alerts, bookmarks (Twitter-style icons)"
+
+about_page:
+  content: "Project information, team, purpose"
+
+features:
+  - news_feed
+  - trending_carousel
+  - filters (category, source)
+  - alerts (signup, manage)
+  - bookmarks (save articles)
+  - authentication (login/signup)
+  - responsive_design
+  - accessibility
+
+state_management:
+  strategy: "React Context or Redux"
+  stores:
+    - user_session
+    - news_list
+    - filters
+    - alerts
+    - bookmarks
+
+api_integration:
+  endpoints:
+    - /api/news
+    - /api/categories
+    - /api/sources
+    - /api/auth
+    - /api/alerts
+    - /api/bookmarks
+  error_handling: "Show user-friendly messages"
+  caching: "Frontend session cache, backend persistent cache"
+
+testing:
+  tools: [jest, react-testing-library]
+  coverage: "Minimum 70%"
+
+notes:
+  - "Animations for carousel, spinning currency, slide hover"
+  - "All pages mobile/tablet responsive"
+  - "Accessibility best practices enforced"
+  - "Bookmark/alert actions use Twitter-style icons"

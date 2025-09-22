@@ -1,5 +1,33 @@
 # 📑 Financial News App – Project Documentation
 
+---
+## Recent Progress & Actions
+
+- **Folder Structure:**  
+  - Created `frontend`, `backend`, and `docs` folders as per `architecture-rules.yaml`.
+  - Added `SYMLINK.txt` in each folder referencing relevant phase YAMLs and documentation.
+
+- **Backend Setup:**  
+  - Created `backend/requirements.txt` with all core dependencies:
+    - fastapi, sqlalchemy, mysqlclient, alembic, python-dotenv, uvicorn, redis, pytest, httpx, loguru.
+  - Option to add `requests` for compatibility.
+
+- **Phased Documentation:**  
+  - Each major step (database, backend API, frontend architecture, deployment) is documented in its own YAML file.
+  - Folders reference their respective phase YAMLs for traceability.
+
+- **Frontend Architecture:**  
+  - Defined layout, features, and user journey in `phase3-frontend_architecture.yaml`.
+  - Planned for responsive, accessible UI with carousel, grid, filters, alerts, bookmarks, and authentication.
+
+- **Deployment:**  
+  - Outlined local deployment strategy in `phase4-deployment.yaml` (Docker, docker-compose, .env, etc.).
+
+- **Optional Features:**  
+  - Admin dashboard, analytics, push notifications, bookmarks, audit logs, and dark/light mode are planned for future expansion and referenced in the README under an "Optional" section.
+
+---
+
 ## 0. Project Planning & Phase Documentation
 
 ### 0.1 Planning Approach & Phase Breakdown

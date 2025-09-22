@@ -9,6 +9,7 @@ dependencies:
   - sqlalchemy
   - alembic
   - mysqlclient (or aiomysql for async)
+  - aiosqlite # For beta testing with SQLite
   - feedparser
   - beautifulsoup4
   - requests or httpx

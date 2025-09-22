@@ -7,6 +7,9 @@ dependencies:
   - mysql
   - sqlalchemy
   - alembic
+  - mysqlclient (or aiomysql for async)
+  - sqlite (for beta testing)
+  - aiosqlite (for beta testing)
 
 tables:
   news:
