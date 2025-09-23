@@ -1,0 +1,21 @@
+<form method="get" class="filters-container">
+    <select name="category_id" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        {% for category in all_categories %}
+            <option value="{{ category.id }}" {% if category.id == selected_category_id %}selected{% endif %}>
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <select name="source_id" onchange="this.form.submit()">
+        <option value="">All Sources</option>
+        {% for source in all_sources %}
+            <option value="{{ source.id }}" {% if source.id == selected_source_id %}selected{% endif %}>
+                {{ source.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <a href="{{ url_for('news_feed') }}" class="clear-filters">Clear Filters</a>
+</form>

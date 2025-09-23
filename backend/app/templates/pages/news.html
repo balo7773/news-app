@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>News Feed</h1>
+    
+    {% include "partials/filters.html" %}
+
+    <div class="news-grid">
+        {% for article in articles %}
+            {% include "partials/news_card.html" %}
+        {% endfor %}
+    </div>
+
+    {% if articles %}
+        {% include "partials/pagination.html" %}
+    {% endif %}
+{% endblock %}

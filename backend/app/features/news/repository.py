@@ -1,7 +1,7 @@
 # This file contains the repository for the News model.
 # It handles all database operations related to news articles.
 from datetime import datetime
-from sqlalchemy import delete, desc, select
+from sqlalchemy import delete, desc, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -20,7 +20,7 @@ class NewsRepository(BaseRepository[News, NewsCreate]):
         result = await db.execute(statement)
         return result.scalar_one_or_none()
 
-    async def list(
+    async def get_multi(
         self,
         db: AsyncSession,
         *,
@@ -42,6 +42,34 @@ class NewsRepository(BaseRepository[News, NewsCreate]):
             statement = statement.where(self.model.source_id == source_id)
 
         statement = statement.order_by(desc(self.model.published_at)).offset(skip).limit(limit)
+        result = await db.execute(statement)
+        return list(result.scalars().all())
+
+    async def search(
+        self,
+        db: AsyncSession,
+        *,
+        query: str,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[News]:
+        """Search for news items by a query string in title or snippet."""
+        search_query = f"%{query}%"
+        statement = (
+            select(self.model)
+            .where(
+                or_(
+                    self.model.title.ilike(search_query),
+                    self.model.snippet.ilike(search_query),
+                )
+            )
+            .options(
+                selectinload(self.model.source), selectinload(self.model.category)
+            )
+            .order_by(desc(self.model.published_at))
+            .offset(skip)
+            .limit(limit)
+        )
         result = await db.execute(statement)
         return list(result.scalars().all())
 

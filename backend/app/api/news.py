@@ -63,3 +63,21 @@ async def read_news(
     )
 
     return news_items
+
+
+@router.get("/search", response_model=list[NewsRead])
+async def search_news(
+    q: str,
+    db: AsyncSession = Depends(get_db),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+) -> list[News]:
+    """
+    Search for news articles by a query string.
+    Note: This endpoint is not cached as search queries are highly variable.
+    """
+    if not q.strip():
+        return []
+
+    news_items = await news_service.search_news(db, query=q, skip=skip, limit=limit)
+    return news_items

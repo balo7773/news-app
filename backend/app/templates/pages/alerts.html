@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="alerts-manager">
+    <h1>My Alerts</h1>
+    <p>Here you can manage your notification preferences for different news categories and sources.</p>
+
+    <form action="{{ url_for('handle_create_alert') }}" method="post" class="create-alert-form">
+        <h3>Create a New Alert</h3>
+        <div class="form-group-inline">
+            <label>
+                <input type="radio" name="alert_type" value="category" checked onchange="toggleAlertFields(this.value)"> By Category
+            </label>
+            <label>
+                <input type="radio" name="alert_type" value="source" onchange="toggleAlertFields(this.value)"> By Source
+            </label>
+        </div>
+
+        <div id="category-fields" class="form-group">
+            <label for="category_id">Category</label>
+            <select name="category_id">
+                {% for category in all_categories %}
+                    <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div id="source-fields" class="form-group" style="display: none;">
+            <label for="source_id">Source</label>
+            <select name="source_id" disabled>
+                {% for source in all_sources %}
+                    <option value="{{ source.id }}">{{ source.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit">Add Alert</button>
+    </form>
+
+    <script>
+        function toggleAlertFields(type) {
+            document.getElementById('category-fields').style.display = type === 'category' ? 'block' : 'none';
+            document.getElementById('category-fields').querySelector('select').disabled = type !== 'category';
+            document.getElementById('source-fields').style.display = type === 'source' ? 'block' : 'none';
+            document.getElementById('source-fields').querySelector('select').disabled = type !== 'source';
+        }
+    </script>
+
+    <div class="alerts-list">
+        <h3>Your Current Alerts</h3>
+        <ul>
+            {% for alert in current_user.alerts %}
+            <li>
+                <span>Alert for {{ alert.category.name if alert.category else alert.source.name }}</span>
+                <form action="/alerts/delete/{{ alert.id }}" method="post" style="display: inline;"><button type="submit" class="delete-button">Delete</button></form>
+            </li>
+            {% else %}
+            <li>You have no alerts configured.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

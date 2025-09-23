@@ -1,0 +1,13 @@
+<a href="{{ article.link }}" target="_blank" rel="noopener noreferrer" class="news-card">
+    <div class="card-header">
+      <span class="card-source">{{ article.source.name if article.source else 'Unknown' }}</span>
+      <span class="card-category">{{ article.category.name if article.category else 'General' }}</span>
+    </div>
+    <h3 class="card-title">{{ article.title }}</h3>
+    <p class="card-description">
+        {{ article.snippet | striptags | truncate(150) }}
+    </p>
+    <div class="card-footer">
+      <span>{{ article.published_at.strftime('%B %d, %Y') }}</span>
+    </div>
+</a>

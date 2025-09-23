@@ -1,0 +1,12 @@
+<div class="trending-container">
+    <h2 class="trending-title">Trending Now</h2>
+    <div class="trending-grid">
+        {% for article in trending_articles %}
+        <div class="trending-slide">
+            <div class="slide-header">{{ article.source.name }}</div>
+            <p class="slide-snippet">"{{ article.snippet | striptags | truncate(120) }}"</p>
+            <div class="slide-footer"><a href="{{ article.link }}" target="_blank">Read More &raquo;</a></div>
+        </div>
+        {% endfor %}
+    </div>
+</div>

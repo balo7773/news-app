@@ -1,0 +1,14 @@
+<div class="pagination-container">
+    {% if current_page > 1 %}
+        {# This logic preserves other query parameters (like search or filters) when paginating #}
+        <a href="?page={{ current_page - 1 }}&{{ request.url.query.replace('page=' + current_page|string, '') }}" class="button">&laquo; Previous</a>
+    {% else %}
+        <button disabled>&laquo; Previous</button>
+    {% endif %}
+    <span>Page {{ current_page }}</span>
+    {% if has_next_page %}
+        <a href="?page={{ current_page + 1 }}&{{ request.url.query.replace('page=' + current_page|string, '') }}" class="button">Next &raquo;</a>
+    {% else %}
+        <button disabled>Next &raquo;</button>
+    {% endif %}
+</div>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h1>Search Results for "{{ query }}"</h1>
+
+    {% if articles %}
+        <div class="news-grid">
+            {% for article in articles %}
+                {% include "partials/news_card.html" %}
+            {% endfor %}
+        </div>
+        {% include "partials/pagination.html" %}
+    {% else %}
+        <p>No articles found for your search query.</p>
+    {% endif %}
+{% endblock %}

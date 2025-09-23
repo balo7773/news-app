@@ -176,9 +176,20 @@ class NewsService:
         source_id: int | None = None,
     ) -> list[News]:
         """List news articles by calling the repository."""
-        return await self.news_repo.list(
+        return await self.news_repo.get_multi(
             db, skip=skip, limit=limit, category_id=category_id, source_id=source_id
         )
+
+    async def search_news(
+        self,
+        db: AsyncSession,
+        *,
+        query: str,
+        skip: int = 0,
+        limit: int = 100,
+    ) -> list[News]:
+        """Search news articles by calling the repository."""
+        return await self.news_repo.search(db, query=query, skip=skip, limit=limit)
 
     async def cleanup_old_news(self, db: AsyncSession):
         """Deletes news items older than the configured retention period."""

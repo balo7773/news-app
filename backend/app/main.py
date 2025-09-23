@@ -1,7 +1,9 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
 
 from app.core.config import settings
 from app.db.session import AsyncSessionLocal
@@ -10,6 +12,7 @@ from app.api import auth as auth_api
 from app.api import category as category_api
 from app.api import source as source_api
 from app.api import news as news_api
+from app.web import routes as web_routes
 from app.features.news.service import news_service
 
 # Initialize the scheduler
@@ -21,18 +24,18 @@ app = FastAPI(
     version=settings.PROJECT_VERSION,
 )
 
+# --- Mount Static Files and Configure Templates ---
+BASE_DIR = Path(__file__).resolve().parent
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+
+
 # --- Include API Routers ---
 app.include_router(news_api.router, prefix="/api/v1/news", tags=["News"])
 app.include_router(category_api.router, prefix="/api/v1/categories", tags=["Categories"])
 app.include_router(auth_api.router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(alert_api.router, prefix="/api/v1/alerts", tags=["Alerts"])
 app.include_router(source_api.router, prefix="/api/v1/sources", tags=["Sources"])
-
-
-@app.get("/")
-async def read_root():
-    """A simple root endpoint to confirm the API is running."""
-    return {"message": f"Welcome to {settings.PROJECT_NAME} v{settings.PROJECT_VERSION}"}
+app.include_router(web_routes.router)
 
 
 async def poll_news_feeds_job():
@@ -65,7 +68,9 @@ async def startup_event():
     scheduler.add_job(
         poll_news_feeds_job,
         "interval",
-        minutes=settings.POLLING_INTERVAL_MINUTES
+        minutes=settings.POLLING_INTERVAL_MINUTES,
+        # Defer the first run to 10 seconds after startup to avoid blocking.
+        next_run_time=datetime.now(timezone.utc) + timedelta(seconds=10),
     )
     # Add the cleanup job to run once every day
     scheduler.add_job(cleanup_old_news_job, "interval", days=1)
