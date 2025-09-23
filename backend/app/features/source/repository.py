@@ -9,7 +9,7 @@ from app.schemas import SourceCreate
 
 
 class SourceRepository(BaseRepository[Source, SourceCreate]):
-    async def get_all(self, db: AsyncSession) -> list[Source]:
+    async def list_all(self, db: AsyncSession) -> list[Source]:
         """Fetch all source records for the polling service."""
         statement = select(self.model)
         result = await db.execute(statement)

@@ -24,5 +24,11 @@ class CategoryRepository(BaseRepository[Category, CategoryCreate]):
         new_category_schema = CategoryCreate(name=name)
         return await self.create(db, obj_in=new_category_schema)
 
+    async def list_all(self, db: AsyncSession) -> list[Category]:
+        """Fetch all category records."""
+        statement = select(self.model).order_by(self.model.name)
+        result = await db.execute(statement)
+        return list(result.scalars().all())
+
 
 category_repository = CategoryRepository(Category)

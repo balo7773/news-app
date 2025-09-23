@@ -3,13 +3,16 @@
 import asyncio
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import feedparser
 import httpx
 from bs4 import BeautifulSoup
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import settings
+from app.db.session import AsyncSessionLocal
+from app.models import News, Source
 from .repository import NewsRepository, news_repository
 from app.features.category.repository import (
     CategoryRepository,
@@ -24,7 +27,11 @@ from app.schemas import NewsCreate
 
 # --- Headers to mimic a browser, preventing 403 Forbidden errors ---
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+    "Accept-Encoding": "gzip, deflate, br, zstd",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Cache-Control": "max-age=0",
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
 }
 
 
@@ -53,20 +60,27 @@ class NewsService:
         text = re.sub(r"read more.*", "", text, flags=re.IGNORECASE)
         return re.sub(r"\s+", " ", text).strip()
 
-    async def _trigger_alerts_for_news(self, db: AsyncSession, *, news_item):
+    async def _trigger_alerts_for_news(self, *, news_item_id: int):
         """
         Asynchronously find and process alerts for a newly saved news item.
+        This function creates its own database session to run independently.
         """
-        print(f"Checking for alerts for news: {news_item.title[:30]}...")
-        matching_alerts = await self.alert_repo.get_alerts_for_news(
-            db, source_id=news_item.source_id, category_id=news_item.category_id
-        )
-        if matching_alerts:
-            print(
-                f"Found {len(matching_alerts)} alerts. "
-                "Dispatching notifications (simulation)..."
+        async with AsyncSessionLocal() as db:
+            news_item = await self.news_repo.get(db, id=news_item_id)
+            if not news_item:
+                print(f"Could not find news item with ID {news_item_id} for alert trigger.")
+                return
+
+            print(f"Checking for alerts for news: {news_item.title[:30]}...")
+            matching_alerts = await self.alert_repo.get_alerts_for_news(
+                db, source_id=news_item.source_id, category_id=news_item.category_id
             )
-            # In a real application, you would dispatch email jobs here.
+            if matching_alerts:
+                print(
+                    f"Found {len(matching_alerts)} alerts. "
+                    "Dispatching notifications (simulation)..."
+                )
+                # In a real application, you would dispatch email jobs here.
 
     async def process_feeds(self, db: AsyncSession):
         """
@@ -76,11 +90,12 @@ class NewsService:
         tasks = [self.process_single_feed(db, source) for source in sources]
         await asyncio.gather(*tasks)
 
-    async def process_single_feed(self, db: AsyncSession, source):
+    async def process_single_feed(self, db: AsyncSession, source: Source):
         """
         Processes a single RSS feed.
         """
         print(f"Processing feed: {source.name}")
+        source_name = source.name  # Store the name before the session state changes
         try:
             # Fetch the feed content using httpx with browser-like headers
             async with httpx.AsyncClient() as client:
@@ -129,23 +144,27 @@ class NewsService:
 
                 # --- Create and save the new news item using the repository ---
                 news_to_create = NewsCreate(title=title, link=link, snippet=cleaned_snippet, published_at=published_dt, source_id=source.id, category_id=category.id)
+                
+                # Log the article details before saving for better visibility
+                print(f"  [+] Saving article: '{title}' from source: '{source.name}'")
+                
                 new_news_item = await self.news_repo.create(db, obj_in=news_to_create)
                 new_items_saved += 1
 
                 # --- Asynchronously trigger alerts for the new item ---
                 # We use asyncio.create_task to run this concurrently without blocking the polling loop.
                 asyncio.create_task(
-                    self._trigger_alerts_for_news(db, news_item=new_news_item)
+                    self._trigger_alerts_for_news(news_item_id=new_news_item.id)
                 )
 
             if new_items_saved > 0:
                 await db.commit()  # Commit all new items for this feed in a single transaction.
-                print(f"Saved {new_items_saved} new items from {source.name}.")
+                print(f"Saved {new_items_saved} new items from {source_name}.")
 
         except httpx.HTTPStatusError as e:
-            print(f"Error fetching feed {source.name}: {e}")
+            print(f"Error fetching feed {source_name}: {e}")
         except Exception as e:
-            print(f"An unexpected error occurred for feed {source.name}: {e}")
+            print(f"An unexpected error occurred for feed {source_name}: {e}")
 
     async def list_news(
         self,

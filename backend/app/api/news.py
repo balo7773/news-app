@@ -18,7 +18,7 @@ from app.schemas import NewsRead
 router = APIRouter()
 
 
-@router.get("/", response_model=list[NewsRead])
+@router.get("", response_model=list[NewsRead])
 async def read_news(
     db: AsyncSession = Depends(get_db),
     redis: aioredis.Redis = Depends(get_redis_client),
