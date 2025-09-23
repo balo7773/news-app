@@ -2,7 +2,7 @@
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import get_password_hash, verify_password
+from app.core.security import verify_password
 from app.features.user.repository import UserRepository, user_repository
 from app.models import User
 from app.schemas import UserCreate
@@ -21,13 +21,10 @@ class AuthService:
                 detail="A user with this email already exists.",
             )
 
-        # Create the User model instance directly with the hashed password
-        hashed_password = get_password_hash(user_in.password)
-        db_user = User(email=user_in.email, password_hash=hashed_password)
-        db.add(db_user)
+        # Use the repository to create the user; it handles the hashing.
+        user = await self.user_repo.create(db, obj_in=user_in)
         await db.commit()
-        await db.refresh(db_user)
-        return db_user
+        return user
 
     async def authenticate_user(self, db: AsyncSession, *, email: str, password: str) -> User | None:
         """Authenticate a user by email and password."""

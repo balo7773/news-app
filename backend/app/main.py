@@ -65,9 +65,7 @@ async def startup_event():
     scheduler.add_job(
         poll_news_feeds_job,
         "interval",
-        minutes=settings.POLLING_INTERVAL_MINUTES,
-        # Run the first job 10 seconds after startup for immediate feedback
-        next_run_time=datetime.now() + timedelta(seconds=10),
+        minutes=settings.POLLING_INTERVAL_MINUTES
     )
     # Add the cleanup job to run once every day
     scheduler.add_job(cleanup_old_news_job, "interval", days=1)
