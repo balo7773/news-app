@@ -8,3 +8,9 @@ redis
 pytest
 httpx
 loguru
+apscheduler
+beautifulsoup4
+passlib[bcrypt]
+python-jose[cryptography]
+python-multipart
+

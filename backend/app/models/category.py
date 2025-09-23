@@ -7,6 +7,7 @@ from .base import Base
 
 if TYPE_CHECKING:
     from .news import News
+    from .user_alert import UserAlert
 
 class Category(Base):
     __tablename__ = "categories"
@@ -15,3 +16,4 @@ class Category(Base):
     name: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
 
     news: Mapped[List["News"]] = relationship(back_populates="category")
+    user_alerts: Mapped[List["UserAlert"]] = relationship(back_populates="category")

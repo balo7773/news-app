@@ -1,4 +1,6 @@
 import asyncio
+import os
+import sys
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -15,16 +17,19 @@ config = context.config
 # This line sets up loggers basically.
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
-
 # --- Custom Application Integration ---
 # This is the most important section.
 # We import our application's settings and models so Alembic can see them.
 
-# Import our app's settings
-from core.config import settings
+# Add the project's root directory to the Python path
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-# Import our SQLAlchemy models' Base
-from models import Base
+# Now we can import from our application
+from app.core.config import settings
+from app.models import Base
+
+# Set the DATABASE_URL in the Alembic config from our application settings
+config.set_main_option("DATABASE_URL", settings.DATABASE_URL)
 
 # Set the target_metadata for Alembic's 'autogenerate' support.
 # This tells Alembic what our tables should look like.
@@ -45,8 +50,8 @@ def run_migrations_offline() -> None:
     script output.
 
     """
-    # For offline mode, we get the URL directly from our settings.
-    url = settings.DATABASE_URL
+    # For offline mode, we get the URL from the config.
+    url = config.get_main_option("sqlalchemy.url")
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -76,14 +81,9 @@ async def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
-    # Create an engine configuration dictionary from the alembic config.
-    # We add our DATABASE_URL from our application settings here.
-    connectable_config = config.get_section(config.config_ini_section)
-    connectable_config["sqlalchemy.url"] = settings.DATABASE_URL
-
     # Create an async engine from the configuration.
     connectable = async_engine_from_config(
-        connectable_config,
+        config.get_section(config.config_ini_section),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )

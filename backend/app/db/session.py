@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from backend.core.config import settings
+from app.core.config import settings
 
 # The SQLAlchemy engine is the entry point to the database.
 # We use an async engine for compatibility with FastAPI.
@@ -13,3 +13,12 @@ engine = create_async_engine(
 AsyncSessionLocal = async_sessionmaker(
     autocommit=False, autoflush=False, bind=engine
 )
+
+
+async def get_db():
+    """Dependency to get an async database session and ensure it's closed."""
+    db = AsyncSessionLocal()
+    try:
+        yield db
+    finally:
+        await db.close()

@@ -7,6 +7,7 @@ from .base import Base
 
 if TYPE_CHECKING:
     from .news import News
+    from .user_alert import UserAlert
 
 class Source(Base):
     __tablename__ = "sources"
@@ -16,3 +17,4 @@ class Source(Base):
     url: Mapped[str] = mapped_column(String(512), nullable=False)
 
     news: Mapped[List["News"]] = relationship(back_populates="source")
+    user_alerts: Mapped[List["UserAlert"]] = relationship(back_populates="source")
